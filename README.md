@@ -74,9 +74,10 @@ existing renderer; images are passed at their original resolution. No tiling is
 needed for this path. `details.ocrEngine` identifies `vision` or `foundation-model`.
 
 Vision requires a compatible Swift toolchain and SDK (Xcode or Command Line Tools).
-The plugin does not install or select one. If the helper is unavailable or fails,
-OCR automatically uses the existing tiled Foundation Model path. Cancellation
-stops the job rather than triggering fallback. Optional `prompt`/`jsonSchema`
+The plugin does not install or select one. If the helper is unavailable, fails,
+or returns no text for every page, OCR automatically uses the existing
+tiled Foundation Model path. Cancellation stops the job rather than triggering
+fallback. Optional `prompt`/`jsonSchema`
 answers still use the system model over the transcript. Page selection, page
 markers, input limits, allowed roots, jobs and cancellation apply to both paths.
 

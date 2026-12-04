@@ -33,6 +33,9 @@ export async function transcribeDocument(
     progress.stage = "transcribing";
     const pageTexts = await dependencies.vision(doc, options.signal);
     options.signal.throwIfAborted();
+    if (pageTexts.length > 0 && pageTexts.every((text) => !text.trim())) {
+      throw new Error("Vision OCRTool returned no text");
+    }
     progress.done = doc.pages.length;
     return { doc, pageTexts, engine: "vision", tiles: 0, truncatedTiles: 0,
       promptTokens: 0, completionTokens: 0 };

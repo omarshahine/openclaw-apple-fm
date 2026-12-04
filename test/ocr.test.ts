@@ -65,3 +65,16 @@ test("cancelled Vision work never falls back", async () => {
     }), /cancelled/);
   assert.equal(preparations, 1);
 });
+
+test("an all-blank Vision result tries FM so unsupported content is not silently lost", async () => {
+  const preparations: boolean[] = [];
+  const result = await transcribeDocument("file", options(), progress(),
+    async () => ({ text: "handwritten content" }), {
+      prepare: async (_input, opts) => { preparations.push(opts.tile); return opts.tile ? tiled : whole; },
+      vision: async () => ["", " \n"],
+    });
+  assert.deepEqual(preparations, [false, true]);
+  assert.equal(result.engine, "foundation-model");
+  assert.match(result.fallbackReason ?? "", /returned no text/);
+  assert.match(result.pageTexts[0] ?? "", /handwritten content/);
+});
