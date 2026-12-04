@@ -25,8 +25,9 @@ fi
 
 mkdir -p "$root/node_modules"
 ln -sfn "$openclaw_root" "$root/node_modules/openclaw"
-[ -d "$openclaw_root/node_modules/@types" ] && ln -sfn "$openclaw_root/node_modules/@types" "$root/node_modules/@types"
-if [ ! -d "$openclaw_root/node_modules/@types" ] && [ -d "$(dirname "$openclaw_root")/@types" ]; then
+if [ -d "$openclaw_root/node_modules/@types/node" ]; then
+  ln -sfn "$openclaw_root/node_modules/@types" "$root/node_modules/@types"
+elif [ -d "$(dirname "$openclaw_root")/@types/node" ]; then
   ln -sfn "$(dirname "$openclaw_root")/@types" "$root/node_modules/@types"
 fi
 
