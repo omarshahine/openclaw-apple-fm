@@ -67,7 +67,30 @@ The node's new command surface needs re-approval on the Gateway (Control UI, or
 
 ## How OCR works
 
-The system model spends a fixed ~215-token image budget per attachment and downsamples to fit, so a whole page is unreadable (12% word recall on a test superbill). The work is split so that only rendering is native:
+OCR first uses macOS 27's `OCRTool` from `_Vision_FoundationModels` on whole pages.
+It runs through a deterministic Foundation Models session that calls the tool and
+copies its result, without system model inference or model tokens. PDFs use the
+existing renderer; images are passed at their original resolution. No tiling is
+needed for this path. `details.ocrEngine` identifies `vision` or `foundation-model`.
+
+Vision requires a compatible Swift toolchain and SDK (Xcode or Command Line Tools).
+The plugin does not install or select one. If the helper is unavailable, fails,
+or returns no text for every page, OCR automatically uses the existing
+tiled Foundation Model path. Cancellation stops the job rather than triggering
+fallback. Optional `prompt`/`jsonSchema`
+answers still use the system model over the transcript. Page selection, page
+markers, input limits, allowed roots, jobs and cancellation apply to both paths.
+
+On five synthetic English fixtures (text, receipt, dashboard screenshot and two
+column pages), Vision took 0.45–0.58 s per image versus 3.47–6.17 s for tiled FM,
+with aggregate word F1 of 99.2% versus 95.5% and zero transcription tokens.
+Vision still misread some date/commit characters and grouped table columns;
+these word metrics do not guarantee reading order or table structure.
+See [the benchmark and raw transcripts](benchmarks/RESULTS.md) for methodology.
+
+The tiled fallback exists because the system model spends a fixed ~215-token image
+budget per attachment and downsamples to fit, so a whole page is unreadable
+(12% word recall on a test superbill). Its pipeline is:
 
 1. `native/imageprep.jxa.js` (JavaScript for Automation, built into macOS, no Xcode) renders each page at 200 dpi and writes a full-resolution PNG plus a small BMP.
 2. `src/bmp.ts` decodes that BMP and `src/tiling.ts` plans the cuts: rows sized from page width, then columns capped near 900 px, each cut placed on the blankest row/column so text is never sliced. Blank bands and tiles are dropped.
@@ -108,6 +131,7 @@ Note that an agent asking this tool to transcribe a document receives the transc
 
 ```bash
 npm test          # unit tests (no fm required): params, jobs, path validation
+npm install -g typescript @types/node # compiler, if OpenClaw does not bundle it
 npm run typecheck # tsc against the installed OpenClaw SDK types
 npm run check     # both
 

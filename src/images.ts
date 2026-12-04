@@ -201,6 +201,9 @@ export async function prepareDocument(
   if (!dataUrlMatch && trimmed.startsWith("data:")) {
     throw new Error("data URLs must be data:image/<png|jpeg|heic|tiff|gif|webp>;base64,...");
   }
+  if (dataUrlMatch && Buffer.byteLength((dataUrlMatch[2] ?? "").replace(/\s+/g, ""), "base64") > MAX_INPUT_BYTES) {
+    throw new Error("image data URL exceeds 30 MB");
+  }
 
   // Whole images that fm accepts directly need no render pass at all.
   if (!dataUrlMatch && !options.tile) {
@@ -220,9 +223,6 @@ export async function prepareDocument(
     if (dataUrlMatch) {
       const [, mime = "png", payload = ""] = dataUrlMatch;
       const bytes = Buffer.from(payload.replace(/\s+/g, ""), "base64");
-      if (bytes.length > MAX_INPUT_BYTES) {
-        throw new Error("image data URL exceeds 30 MB");
-      }
       const ext = mime.toLowerCase() === "jpg" ? "jpeg" : mime.toLowerCase();
       inputPath = join(workDir, `input.${ext}`);
       writeFileSync(inputPath, bytes);

@@ -13,11 +13,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "26"
-      # The plugin imports openclaw/plugin-sdk/* (a peer dependency), and the SDK
-      # package also provides the tsc used below. Typecheck links it into
+      # The plugin imports openclaw/plugin-sdk/* (a peer dependency). Install the
+      # compiler explicitly: current OpenClaw releases do not bundle tsc. Link into
       # node_modules, so it runs before the unit tests that import those modules.
       - name: Install OpenClaw (plugin SDK + tsc)
-        run: npm install -g openclaw@latest
+        run: npm install -g openclaw@latest typescript @types/node
       - name: Typecheck
         run: npm run typecheck
       - name: Unit tests
