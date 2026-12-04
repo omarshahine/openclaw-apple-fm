@@ -1,8 +1,8 @@
 #!/bin/sh
 # Shared helper: link the installed OpenClaw so bare "openclaw/plugin-sdk/*" imports
-# resolve, and print the TypeScript compiler path. OpenClaw ships tsc, so the plugin
-# needs no npm dependencies of its own (it is also os: darwin, which blocks
-# `npm install` of this package on Linux runners).
+# resolve, and print the TypeScript compiler path. Find tsc beside OpenClaw when
+# it is not bundled (npm i -g openclaw typescript @types/node). The plugin is
+# os: darwin, which blocks `npm install` of this package on Linux runners.
 #
 # Usage: tsc=$(sh scripts/openclaw-sdk.sh) || exit 1
 set -eu
@@ -17,13 +17,17 @@ fi
 
 tsc="$openclaw_root/node_modules/typescript/bin/tsc"
 [ -f "$tsc" ] || tsc="$root/node_modules/typescript/bin/tsc"
+[ -f "$tsc" ] || tsc="$(dirname "$openclaw_root")/typescript/bin/tsc"
 if [ ! -f "$tsc" ]; then
-  echo "no TypeScript compiler found (looked in $openclaw_root and $root)" >&2
+  echo "no TypeScript compiler found; install typescript and @types/node beside OpenClaw" >&2
   exit 1
 fi
 
 mkdir -p "$root/node_modules"
 ln -sfn "$openclaw_root" "$root/node_modules/openclaw"
 [ -d "$openclaw_root/node_modules/@types" ] && ln -sfn "$openclaw_root/node_modules/@types" "$root/node_modules/@types"
+if [ ! -d "$openclaw_root/node_modules/@types" ] && [ -d "$(dirname "$openclaw_root")/@types" ]; then
+  ln -sfn "$(dirname "$openclaw_root")/@types" "$root/node_modules/@types"
+fi
 
 echo "$tsc"

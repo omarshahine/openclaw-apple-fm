@@ -130,6 +130,7 @@ Note that an agent asking this tool to transcribe a document receives the transc
 
 ```bash
 npm test          # unit tests (no fm required): params, jobs, path validation
+npm install -g typescript @types/node # compiler, if OpenClaw does not bundle it
 npm run typecheck # tsc against the installed OpenClaw SDK types
 npm run check     # both
 

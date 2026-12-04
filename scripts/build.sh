@@ -1,5 +1,5 @@
 #!/bin/sh
-# Emit dist/ for publishing, using the installed OpenClaw's bundled tsc.
+# Emit dist/ for publishing, using the compiler resolved alongside OpenClaw.
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 tsc=$(sh "$root/scripts/openclaw-sdk.sh")
