@@ -1,0 +1,17 @@
+Project notes: Orchard migration
+December 3, 2026
+
+The team will move the archive on Friday morning.
+Before starting, verify all 48 folders and 216 documents.
+Keep the original files until the checksum report passes.
+Contact: alex@example.org. Reference: ORC-2048.
+
+Next steps
+1. Export the current settings.
+2. Copy the archive to the new storage volume.
+3. Compare file counts and SHA-256 checksums.
+4. Ask the owner to confirm access.
+
+Estimated duration: 90 minutes. Budget: $125.50.
+The backup window starts at 09:30 and ends at 11:00.
+Keep punctuation, numbers, and email addresses intact.

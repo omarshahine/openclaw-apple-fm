@@ -1,0 +1,35 @@
+SAMPLE SERVICE STATEMENT - PAGE 1
+Fictional data for OCR testing
+CLIENT
+Alex Example
+42 Cedar Avenue
+Seattle WA 98101
+
+SERVICE
+Consultation 60 minutes
+Follow-up 30 minutes
+Records review
+
+REFERENCE
+Statement ST-2026-001
+Issued 12/03/2026
+Due 01/03/2027
+PROVIDER
+Orchard Services
+500 Lake Road
+Portland OR 97201
+
+AMOUNT
+$150.00
+$75.00
+$25.00
+
+PAYMENT
+Subtotal $250.00
+Paid $100.00
+Balance $150.00
+NOTES
+This statement contains no real personal or medical information.
+Please include the statement number with your payment.
+Questions: billing@example.org or 503-555-0100.
+Thank you.

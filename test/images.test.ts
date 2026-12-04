@@ -64,6 +64,13 @@ test("rejects malformed data URLs", async () => {
   await assert.rejects(prepare("data:application/pdf;base64,AAAA"), /data URLs must be/);
 });
 
+test("whole-page and tiled data URLs keep the 30 MB input limit", async () => {
+  const oversized = `data:image/png;base64,${"A".repeat(42 * 1024 * 1024)}`;
+  for (const tile of [false, true]) {
+    await assert.rejects(prepareDocument(oversized, { tile }), /exceeds 30 MB/);
+  }
+});
+
 test("the default root is the home directory", () => {
   assert.deepEqual(defaultAllowedRoots(), [homedir()]);
 });

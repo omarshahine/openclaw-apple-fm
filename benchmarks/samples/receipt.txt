@@ -1,0 +1,20 @@
+HARBOR MARKET
+123 Pine Street
+Seattle WA 98101
+206-555-0142
+
+12/03/2026  10:42 AM
+Receipt # 004817
+Cashier: Jamie
+
+Coffee beans       $18.50
+Oat milk            $4.25
+Apples 2 lb         $5.98
+Bread               $6.00
+
+Subtotal           $34.73
+Sales tax           $3.56
+TOTAL              $38.29
+VISA **** 1234     $38.29
+
+Thank you for shopping!

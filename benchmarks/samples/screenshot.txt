@@ -1,0 +1,14 @@
+Build dashboard
+Repository: orchard-service
+Branch: main
+Commit: a1b2c3d
+
+Workflow                 Status       Duration
+Typecheck                Passed       12s
+Unit tests               Passed       38s
+Integration tests        Passed       1m 24s
+
+Tests: 124 passed, 0 failed, 2 skipped
+Last updated: December 3, 2026 at 10:45 AM
+
+View logs    Download artifacts    Run again

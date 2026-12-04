@@ -9,6 +9,7 @@
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { DEFAULT_SOCKET_PATH, FmServer, fmInstalled, fmLicenseAgreed } from "./fm-server.js";
 import { defaultAllowedRoots, prepareDocument } from "./images.js";
+import { transcribeDocument } from "./ocr.js";
 import {
   awaitJob,
   cancelAllJobs,
@@ -39,10 +40,7 @@ export const APPLE_FM_CAPABILITY = "apple-foundation-models";
 
 const DEFAULT_TIMEOUT_MS = 120_000;
 const LICENSE_POLL_MS = 30_000;
-const OCR_TILE_MAX_TOKENS = 1500;
 const MAX_TRANSCRIPT_CHARS = 60_000;
-const OCR_INSTRUCTION =
-  "Transcribe all text in this image exactly, preserving line order. Output only the transcription.";
 
 type PluginConfig = {
   socketPath?: string;
@@ -225,8 +223,7 @@ export default definePluginEntry({
       const started = Date.now();
       progress.stage = "rendering";
       const firstPage = range.firstPage ?? 1;
-      const doc = await prepareDocument(input, {
-        tile: true,
+      const ocr = await transcribeDocument(input, {
         firstPage,
         lastPage: Math.min(
           range.lastPage ?? Number.MAX_SAFE_INTEGER,
@@ -234,39 +231,12 @@ export default definePluginEntry({
         ),
         allowedRoots,
         signal,
-      });
-      const tiles = doc.pages.reduce((sum, page) => sum + page.strips.length, 0);
-      progress.total = tiles + (params.prompt ? 1 : 0);
-      progress.stage = "transcribing";
-
-      let promptTokens = 0;
-      let completionTokens = 0;
-      let truncatedTiles = 0;
-      const pageTexts: string[] = [];
-      for (const page of doc.pages) {
-        const lines: string[] = [];
-        for (const url of page.strips) {
-          signal.throwIfAborted();
-          const result = await chat({
-            user: [
-              { type: "text", text: OCR_INSTRUCTION },
-              { type: "image_url", image_url: { url } },
-            ],
-            maxTokens: OCR_TILE_MAX_TOKENS,
-            temperature: 0,
-            signal,
-          });
-          promptTokens += result.usage?.prompt_tokens ?? 0;
-          completionTokens += result.usage?.completion_tokens ?? 0;
-          if (result.finishReason === "length") {
-            truncatedTiles += 1;
-          }
-          lines.push(result.text.trim());
-          progress.done += 1;
-        }
-        pageTexts.push(`--- page ${page.page} ---\n${lines.filter(Boolean).join("\n")}`);
-      }
-      const transcript = pageTexts.join("\n\n");
+      }, progress, chat);
+      const { doc, tiles, truncatedTiles, promptTokens, completionTokens } = ocr;
+      progress.total += params.prompt?.trim() ? 1 : 0;
+      const transcript = doc.pages.map((page, index) =>
+        `--- page ${page.page} ---\n${ocr.pageTexts[index] ?? ""}`,
+      ).join("\n\n");
       const lastPage = doc.pages.at(-1)?.page;
       const details: Record<string, unknown> = {
         status: "done",
@@ -276,6 +246,8 @@ export default definePluginEntry({
           ? { note: `stopped after ${MAX_OCR_PAGES} pages; pass pages to continue` }
           : {}),
         tiles,
+        ocrEngine: ocr.engine,
+        ...(ocr.fallbackReason ? { fallbackReason: ocr.fallbackReason } : {}),
         truncatedTiles,
         transcriptChars: transcript.length,
         usage: { prompt_tokens: promptTokens, completion_tokens: completionTokens },
